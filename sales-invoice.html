@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Create Sales Invoice - Numbers ERP</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,Helvetica,sans-serif;font-size:12px;color:#222;background:#f2f2f2;display:flex;height:100vh;overflow:hidden}
+button,input,select,textarea{font-family:inherit;font-size:12px}
+label{display:block;font-size:11px;color:#444;margin-bottom:3px}
+input,select,textarea{width:100%;padding:5px 6px;border:1px solid #bbb;border-radius:3px;background:#fff}
+input[readonly]{background:#eee}
+.req{font-weight:bold}
+.sect{font-weight:bold;font-size:11px;text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px;color:#333}
+
+/* sidebar */
+.side{width:183px;background:#fff;border-right:1px solid #ccc;display:flex;flex-direction:column;flex-shrink:0;overflow-y:auto}
+.logo{height:84px;display:flex;flex-direction:column;align-items:center;justify-content:center;border-bottom:1px solid #ccc}
+.logo b{font-size:17px;letter-spacing:1px}
+.logo small{font-size:9px;color:#666;margin-top:2px}
+.search{margin:10px;border:1px solid #bbb;border-radius:3px;padding:6px 8px;font-size:12px}
+.mi{padding:9px 14px;border-bottom:1px solid #eee;cursor:default}
+.mi.par{font-weight:bold}
+.mi.sub{padding:8px 14px 8px 30px;font-size:11.5px}
+.mi.on{background:#444;color:#fff;font-weight:bold}
+
+/* main */
+.main{flex:1;display:flex;flex-direction:column;min-width:0}
+.top{height:40px;background:#fff;border-bottom:1px solid #ccc;display:flex;align-items:center;padding:0 12px;gap:8px;flex-shrink:0}
+.top .ptitle{font-weight:bold;font-size:13px;padding:5px 8px;border:1px solid #888;border-radius:3px;background:#f4f4f4}
+.top .sp{flex:1}
+.bell{position:relative;font-size:15px}
+.badge{position:absolute;top:-6px;right:-8px;background:#444;color:#fff;font-style:normal;font-size:9px;border-radius:8px;padding:0 4px}
+.content{flex:1;overflow:auto;padding:10px}
+
+.btn{padding:6px 10px;border:1px solid #999;background:#fff;border-radius:3px;cursor:pointer;white-space:nowrap}
+.btn.pri{background:#333;color:#fff;border-color:#333}
+.btn.ghost{background:#f8f8f8}
+.mini{padding:4px 8px;border:1px solid #999;background:#fff;cursor:pointer;border-radius:3px}
+kbd{font-size:9px;border:1px solid #aaa;border-radius:2px;padding:0 3px;margin-left:3px;background:#fff}
+.ico{background:none;border:none;font-size:18px;cursor:pointer;color:#333}
+.user{font-size:16px}
+
+.card{background:#fff;border:1px solid #d6d6d6;border-radius:3px;padding:10px 12px;margin-bottom:10px}
+.toprow{display:flex;gap:10px;align-items:stretch}
+.hdr{flex:1;min-width:0}
+.grid{display:grid;grid-template-columns:repeat(6,1fr);gap:8px 12px}
+.span2{grid-column:span 2}
+.inl{display:flex;gap:4px}
+.inl>*{flex:1;min-width:0}
+.inl>select:first-child{flex:0 0 90px}
+
+.gt{width:250px;flex-shrink:0;display:flex;flex-direction:column}
+.gtbox{background:#f4f4f4;border:1px solid #ccc;border-radius:3px;padding:8px 10px;margin-bottom:8px}
+.gtlabel{display:flex;justify-content:space-between;font-weight:bold;font-size:11px}
+.gtval{font-size:26px;font-weight:bold;text-align:right;margin:4px 0}
+.chips{display:flex;justify-content:space-between;font-size:11px;color:#444}
+.small{font-size:11px;color:#555;text-align:right}
+.sumrow{display:flex;justify-content:space-between;padding:6px 2px;border-bottom:1px solid #eee}
+.sumrow.bal{border-bottom:none}
+
+.itemsbar{display:flex;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap}
+.itemsbar select{width:280px}
+.itemsbar .sp{flex:1}
+.tblwrap{overflow-x:auto}
+table.lines{width:100%;border-collapse:collapse;min-width:1200px}
+table.lines th{background:#e9e9e9;font-size:11px;padding:6px 4px;text-align:left;border:1px solid #ccc;white-space:nowrap}
+table.lines td{border:1px solid #ddd;padding:3px 4px;vertical-align:middle}
+table.lines input,table.lines select{padding:4px 5px;font-size:11.5px}
+table.lines input.qty,table.lines input.rate,table.lines input.disc{text-align:right}
+.r{text-align:right;white-space:nowrap}
+.c{text-align:center}
+.short{font-size:10px;text-decoration:underline}
+.del{background:none;border:none;font-size:16px;cursor:pointer;color:#333}
+
+.bottom{display:flex;gap:10px;align-items:stretch}
+.notes{flex:1}
+.notes textarea{height:80px;resize:vertical}
+.adj{width:420px;flex-shrink:0}
+.adjrow{display:flex;align-items:center;gap:8px;margin-bottom:7px}
+.adjrow>label{width:185px;margin:0;font-size:11.5px}
+.adjrow>input{flex:1}
+.adjrow .sm{flex:0 0 70px;width:70px}
+.adjrow .amt{min-width:90px;text-align:right;font-size:12px}
+.adjrow .pct{font-size:12px}
+
+.sw{display:inline-flex;align-items:center;gap:6px;margin-right:18px;cursor:pointer;font-size:12px;margin-top:6px}
+.sw input{display:none}
+.sw span{width:34px;height:18px;background:#bbb;border-radius:9px;position:relative;display:inline-block}
+.sw span::after{content:"";position:absolute;width:14px;height:14px;background:#fff;border-radius:50%;top:2px;left:2px;transition:left .2s}
+.sw input:checked+span{background:#333}
+.sw input:checked+span::after{left:18px}
+
+/* modal + toast */
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;z-index:50}
+.modal[hidden]{display:none}
+.mbox{background:#fff;width:860px;max-width:95%;max-height:80vh;overflow:auto;border-radius:4px}
+.mhead{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;border-bottom:1px solid #ccc;font-size:13px}
+.mbody{padding:12px 14px}
+table.simple{width:100%;border-collapse:collapse}
+table.simple th,table.simple td{border:1px solid #ddd;padding:6px;text-align:left;font-size:12px;vertical-align:top}
+table.simple th{background:#e9e9e9}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#222;color:#fff;padding:10px 16px;border-radius:4px;opacity:0;pointer-events:none;transition:opacity .2s;max-width:80%;z-index:99;font-size:12px}
+.toast.show{opacity:1}
+.toast.err{font-weight:bold;border:1px solid #fff}
+</style>
+</head>
+<body>
+
+<aside class="side">
+  <div class="logo"><b>NUMBERS ERP</b><small>Al-Hamd Garments (Pvt) Ltd</small></div>
+  <input class="search" placeholder="Search modules">
+  <div class="mi par">Saloon</div>
+  <div class="mi par">Administration</div>
+  <div class="mi par">Financials</div>
+  <div class="mi par">CRM</div>
+  <div class="mi par">Sales - A/R</div>
+  <div class="mi sub">Quotation</div>
+  <div class="mi sub">Customers</div>
+  <div class="mi sub">Sale Order</div>
+  <div class="mi sub">Job Order Men</div>
+  <div class="mi sub">Job Order Women</div>
+  <div class="mi sub">JobOrderStatus</div>
+  <div class="mi sub">Delivery Challan</div>
+  <div class="mi sub on">Sales Invoice</div>
+  <div class="mi sub">Service Invoice</div>
+  <div class="mi sub">POS</div>
+  <div class="mi par">Restaurant</div>
+  <div class="mi sub">PostDatedCheques</div>
+  <div class="mi sub">Sales Return</div>
+</aside>
+
+<div class="main">
+  <div class="top">
+    <a class="btn ghost" href="index.html">&larr; Employee Management</a>
+    <span class="ptitle">Create Sales Invoice</span>
+    <span class="sp"></span>
+    <button class="btn ghost" id="btnList">List</button>
+    <button class="btn pri" id="btnCreate">Create</button>
+    <button class="btn ghost" id="btnVideo">Video tutorial</button>
+    <span>Welcome, Admin</span>
+    <span class="bell">&#128276;<i class="badge" id="bellCnt">0</i></span>
+    <span class="user">&#9673;</span>
+  </div>
+
+  <div class="content">
+
+    <div class="toprow">
+      <div class="card hdr">
+        <div class="grid">
+          <div><label>InvoiceNo <span class="req">*</span></label><input id="invNo" readonly></div>
+          <div><label>Invoice Date <span class="req">*</span></label><input type="date" id="invDate"></div>
+          <div><label>WareHouse <span class="req">*</span></label><select id="warehouse"></select></div>
+          <div><label>Cost Center</label><select id="costCenter"></select></div>
+          <div><label>Project</label><input id="project"></div>
+          <div><label>Currency / Rate</label><div class="inl"><select id="currency"></select><input type="number" id="rate" value="1" step="0.0001" min="0"></div></div>
+
+          <div><label>Customer <span class="req">*</span></label><div class="inl"><select id="customer"></select><button class="mini" id="btnLedger">Ledger</button></div></div>
+          <div><label>Customer Name</label><input id="custName"></div>
+          <div><label>Phone No</label><input id="phone"></div>
+          <div><label>Customer P.O No</label><input id="poNo"></div>
+          <div class="span2"><label>Delivery Address</label><textarea id="deliveryAddr" rows="1"></textarea></div>
+
+          <div><label>Sales Person <span class="req">*</span></label><select id="salesPerson"></select></div>
+          <div><label>Payment Mode <span class="req">*</span></label><select id="payMode"></select></div>
+          <div><label>Payment Term <span class="req">*</span></label><select id="payTerm"></select></div>
+          <div><label>Invoice Due Date <span class="req">*</span></label><input type="date" id="dueDate"></div>
+          <div><label>System DC No</label><input id="sysDc"></div>
+          <div><label>OGP No</label><input id="ogpNo"></div>
+
+          <div><label>Vehicle</label><input id="vehicle"></div>
+          <div><label>DriverNo</label><input id="driverNo"></div>
+        </div>
+      </div>
+
+      <div class="card gt">
+        <div class="gtbox">
+          <div class="gtlabel"><span>GRAND TOTAL</span><span id="gtCur">PKR</span></div>
+          <div class="gtval" id="grand">0.00</div>
+          <div class="small">Base (PKR): <b id="gtBase">0.00</b></div>
+          <div class="chips" style="margin-top:6px"><span>No. of Lines <b id="cLines">0</b></span><span>Total Qty <b id="cQty">0</b></span></div>
+        </div>
+        <div class="sumrow"><span>Total</span><b id="sTotal">0.00</b></div>
+        <div class="sumrow"><span>Total Disc</span><b id="sDisc">0.00</b></div>
+        <div class="sumrow"><span>Total Sales Tax</span><b id="sTax">0.00</b></div>
+        <div class="sumrow bal"><span>Customer Balance</span><b id="sBal">0.00</b></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="itemsbar">
+        <span class="sect" style="margin:0">Items</span>
+        <select id="subcat"></select>
+        <span class="sp"></span>
+        <button class="btn" id="btnSO">Get SO Items<kbd>F3</kbd></button>
+        <button class="btn" id="btnDC">Get DC Items<kbd>F4</kbd></button>
+        <button class="btn pri" id="btnAdd">+ Add line<kbd>F2</kbd></button>
+      </div>
+      <div class="tblwrap">
+        <table class="lines">
+          <thead>
+            <tr>
+              <th>Sr#</th><th>Item</th><th class="r">Stock</th><th class="r">Qty</th><th class="r">Rate</th><th class="r">Total</th>
+              <th class="r">Disc %</th><th class="r">Disc Amt</th><th class="r">Net Total</th><th>Tax</th><th class="r">Tax Amt</th>
+              <th class="r">Line Total</th><th>Remarks</th><th></th>
+            </tr>
+          </thead>
+          <tbody id="lines"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="bottom">
+      <div class="card notes">
+        <div class="sect">Notes &amp; Attachments</div>
+        <label>Remarks</label>
+        <textarea id="remarks"></textarea>
+        <div>
+          <label class="sw"><input type="checkbox" id="warranty" checked><span></span> Warranty</label>
+          <label class="sw"><input type="checkbox" id="paid"><span></span> Paid</label>
+        </div>
+      </div>
+
+      <div class="card adj">
+        <div class="sect">Adjustments</div>
+        <div class="adjrow"><label>Discount % / Invoice Disc</label><input type="number" id="invPct" class="sm" value="0" min="0" max="100" step="0.01"><span class="pct">%</span><span class="amt" id="invAmt">0.00</span></div>
+        <div class="adjrow"><label>Discount Name</label><input id="discName"></div>
+        <div class="adjrow"><label>Freight</label><input type="number" id="freight" value="0" min="0" step="0.01"></div>
+        <div class="adjrow"><label>Further Tax</label><input type="number" id="furPct" class="sm" value="0" min="0" step="0.01"><span class="pct">%</span><span class="amt" id="furAmt">0.00</span></div>
+        <div class="adjrow"><label>Income Tax</label><input type="number" id="incPct" class="sm" value="0" min="0" step="0.01"><span class="pct">%</span><span class="amt" id="incAmt">0.00</span></div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<div class="modal" id="modal" hidden>
+  <div class="mbox">
+    <div class="mhead"><b id="mTitle"></b><button class="ico" id="mClose">&times;</button></div>
+    <div class="mbody" id="mBody"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const $ = id => document.getElementById(id);
+
+/* ---------- sample company data (garments) ---------- */
+const SUBCATS = ['Ladies Stitched', 'Gents Wear', 'Kids Wear', 'Fabric & Dupatta'];
+const ITEMS = [
+  {code:'GL-1001', name:'Lawn 3PC Printed Suit - M101', sub:'Ladies Stitched', stock:45, rate:4200, tax:15},
+  {code:'GL-1002', name:'Cotton Embroidered 2PC - M102', sub:'Ladies Stitched', stock:30, rate:3650, tax:15},
+  {code:'GL-1003', name:'Chiffon Party Dress - Maroon', sub:'Ladies Stitched', stock:12, rate:5800, tax:15},
+  {code:'GM-2001', name:'Cotton Kurta Shalwar - Plain', sub:'Gents Wear', stock:60, rate:2400, tax:15},
+  {code:'GM-2002', name:'Polo T-Shirt Cotton - L', sub:'Gents Wear', stock:80, rate:950, tax:15},
+  {code:'GM-2003', name:'Denim Jeans Slim Fit - 32', sub:'Gents Wear', stock:25, rate:3100, tax:17},
+  {code:'GK-3001', name:'Kids Printed Shirt and Trouser 4-5Y', sub:'Kids Wear', stock:40, rate:1500, tax:15},
+  {code:'GK-3002', name:'Kids Cotton Frock 6-7Y', sub:'Kids Wear', stock:22, rate:1750, tax:15},
+  {code:'GF-4001', name:'Lawn Unstitched Fabric (Meter)', sub:'Fabric & Dupatta', stock:500, rate:650, tax:0},
+  {code:'GF-4002', name:'Chiffon Dupatta (Piece)', sub:'Fabric & Dupatta', stock:90, rate:480, tax:15}
+];
+const itemMap = {};
+ITEMS.forEach(i => itemMap[i.code] = i);
+
+const CUSTOMERS = [
+  {id:'walkin', name:'Walk-in Client', phone:'', addr:'', bal:0},
+  {id:'nfm', name:'Noor Fabrics Mills', phone:'0300-4451182', addr:'Plot 14, Small Industries Estate, Faisalabad', bal:185000},
+  {id:'rfh', name:'Royal Fashion House', phone:'0321-7760945', addr:'Shop 22, Liberty Market, Lahore', bal:62500},
+  {id:'sbq', name:'Sitara Boutique', phone:'0333-2289014', addr:'Main Boulevard, Gulberg III, Lahore', bal:-4000},
+  {id:'aty', name:'Ali Trading Co.', phone:'0345-6612370', addr:'Shop 5, Hall Road, Lahore', bal:91250}
+];
+const custById = id => CUSTOMERS.find(c => c.id === id) || CUSTOMERS[0];
+
+const WAREHOUSES = ['Main Warehouse', 'Finished Goods Store', 'Fabric Store'];
+const COST_CENTERS = ['Main Showroom', 'Factory Outlet', 'Online Sales'];
+const SALES_PEOPLE = ['Ahmad Fayaz', 'Bilal Ahmed', 'Sana Khalid', 'Usman Tariq'];
+const PAY_MODES = ['Cash', 'Easy Paisa', 'JazzCash', 'Bank Transfer', 'Cheque', 'Credit'];
+const TERMS = [['100% Adv', 0], ['Cash on Delivery', 0], ['30 Days', 30], ['50% Adv / 50% 30 Days', 30], ['60 Days', 60]];
+const CURRENCIES = {PKR: 1, USD: 280, AED: 76};
+const TAX_RATES = [0, 15, 17];
+
+/* pending documents for Get SO / Get DC */
+let SO_LIST = [
+  {no:'SO-0045', date:'01-Dec-2026', cust:'nfm', items:[['GL-1001', 10], ['GM-2001', 20]]},
+  {no:'SO-0046', date:'02-Dec-2026', cust:'rfh', items:[['GK-3001', 15], ['GK-3002', 8]]},
+  {no:'SO-0047', date:'03-Dec-2026', cust:'aty', items:[['GF-4001', 120], ['GF-4002', 30]]}
+];
+let DC_LIST = [
+  {no:'DC-0112', date:'03-Dec-2026', cust:'sbq', items:[['GL-1002', 6], ['GL-1003', 2]]},
+  {no:'DC-0113', date:'04-Dec-2026', cust:'nfm', items:[['GM-2002', 40]]}
+];
+
+let SAVED = [];
+let invSeq = 1;
+let lines = [];
+let uidSeq = 1;
+
+/* ---------- helpers ---------- */
+const num = v => { const n = parseFloat(v); return isFinite(n) && n > 0 ? n : 0; };
+const fmt = n => n.toLocaleString('en-US', {minimumFractionDigits:2, maximumFractionDigits:2});
+const fmtQ = n => Number.isInteger(n) ? String(n) : n.toFixed(2);
+const esc = s => String(s).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
+const pad = n => String(n).padStart(5, '0');
+const iso = d => { const z = n => String(n).padStart(2,'0'); return d.getFullYear() + '-' + z(d.getMonth()+1) + '-' + z(d.getDate()); };
+const todayISO = () => iso(new Date());
+const parseISO = s => { const [y,m,d] = (s || todayISO()).split('-').map(Number); return new Date(y, m-1, d); };
+
+let toastTimer;
+function toast(msg, isErr) {
+  const t = $('toast');
+  t.textContent = msg;
+  t.className = 'toast show' + (isErr ? ' err' : '');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.className = 'toast', 3800);
+}
+function openModal(title, html) { $('mTitle').textContent = title; $('mBody').innerHTML = html; $('modal').hidden = false; }
+function closeModal() { $('modal').hidden = true; }
+
+function opt(v, l) { const o = document.createElement('option'); o.value = v; o.textContent = (l === undefined ? v : l); return o; }
+function fill(sel, list, placeholder) {
+  sel.innerHTML = '';
+  if (placeholder !== undefined) sel.appendChild(opt('', placeholder));
+  list.forEach(x => Array.isArray(x) ? sel.appendChild(opt(x[0], x[1])) : sel.appendChild(opt(x)));
+}
+
+/* ---------- invoice header ---------- */
+function setDue() {
+  const t = TERMS.find(x => x[0] === $('payTerm').value);
+  const d = parseISO($('invDate').value);
+  d.setDate(d.getDate() + (t ? t[1] : 0));
+  $('dueDate').value = iso(d);
+}
+function applyCustomer() {
+  const c = custById($('customer').value);
+  $('custName').value = c.id === 'walkin' ? '' : c.name;
+  $('phone').value = c.phone;
+  $('deliveryAddr').value = c.addr;
+  calc();
+}
+
+/* ---------- lines ---------- */
+function newLine(code, qty) {
+  const it = itemMap[code || ''];
+  return {uid: uidSeq++, code: code || '', qty: qty || 0, rate: it ? it.rate : 0, disc: 0, tax: it ? it.tax : 15, remarks: ''};
+}
+function itemOpts(sel) {
+  let h = '<option value="">-- Select item --</option>';
+  SUBCATS.forEach(s => {
+    h += '<optgroup label="' + esc(s) + '">';
+    ITEMS.filter(i => i.sub === s).forEach(i => {
+      h += '<option value="' + i.code + '"' + (i.code === sel ? ' selected' : '') + '>' + i.code + ' - ' + esc(i.name) + '</option>';
+    });
+    h += '</optgroup>';
+  });
+  return h;
+}
+function taxOpts(v) {
+  return TAX_RATES.map(r => '<option value="' + r + '"' + (r == v ? ' selected' : '') + '>ST ' + r + '%</option>').join('');
+}
+function renderLines() {
+  const tb = $('lines');
+  tb.innerHTML = '';
+  lines.forEach((l, i) => {
+    const tr = document.createElement('tr');
+    tr.dataset.uid = l.uid;
+    tr.innerHTML =
+      '<td class="c">' + (i + 1) + '</td>' +
+      '<td><select class="item">' + itemOpts(l.code) + '</select></td>' +
+      '<td class="r stk"></td>' +
+      '<td><input class="qty" type="number" min="0" step="1" value="' + l.qty + '"></td>' +
+      '<td><input class="rate" type="number" min="0" step="0.01" value="' + l.rate + '"></td>' +
+      '<td class="r tot">0.00</td>' +
+      '<td><input class="disc" type="number" min="0" max="100" step="0.01" value="' + l.disc + '"></td>' +
+      '<td class="r dAmt">0.00</td>' +
+      '<td class="r net">0.00</td>' +
+      '<td><select class="tax">' + taxOpts(l.tax) + '</select></td>' +
+      '<td class="r tAmt">0.00</td>' +
+      '<td class="r lt">0.00</td>' +
+      '<td><input class="rem" value="' + esc(l.remarks) + '"></td>' +
+      '<td><button class="del" title="Delete line">&times;</button></td>';
+    tb.appendChild(tr);
+  });
+  calc();
+}
+function lineOf(tr) { return lines.find(x => String(x.uid) === tr.dataset.uid); }
+function addLine(code, qty) {
+  lines.push(newLine(code, qty));
+  renderLines();
+  if (!code) { const last = $('lines').lastElementChild; if (last) last.querySelector('.item').focus(); }
+}
+
+/* ---------- calculations ---------- */
+function calc() {
+  let sTot = 0, sDisc = 0, sNet = 0, sTax = 0, sQty = 0, cnt = 0;
+  lines.forEach(l => {
+    const tr = document.querySelector('#lines tr[data-uid="' + l.uid + '"]');
+    const active = !!l.code;
+    const q = active ? l.qty : 0;
+    const rt = active ? l.rate : 0;
+    const tot = q * rt;
+    const dAmt = tot * l.disc / 100;
+    const net = tot - dAmt;
+    const tAmt = net * l.tax / 100;
+    const lt = net + tAmt;
+    if (active) { cnt++; sQty += q; }
+    sTot += tot; sDisc += dAmt; sNet += net; sTax += tAmt;
+    if (tr) {
+      const it = itemMap[l.code];
+      tr.querySelector('.stk').innerHTML = it ? fmt(it.stock) + (q > it.stock ? ' <b class="short">short</b>' : '') : '';
+      tr.querySelector('.tot').textContent = fmt(tot);
+      tr.querySelector('.dAmt').textContent = fmt(dAmt);
+      tr.querySelector('.net').textContent = fmt(net);
+      tr.querySelector('.tAmt').textContent = fmt(tAmt);
+      tr.querySelector('.lt').textContent = fmt(lt);
+    }
+  });
+  const invPct = num($('invPct').value);
+  const invAmt = sNet * invPct / 100;
+  const base = sNet - invAmt;
+  const furAmt = base * num($('furPct').value) / 100;
+  const incAmt = base * num($('incPct').value) / 100;
+  const freight = num($('freight').value);
+  const grand = base + sTax + furAmt + incAmt + freight;
+
+  $('invAmt').textContent = fmt(invAmt);
+  $('furAmt').textContent = fmt(furAmt);
+  $('incAmt').textContent = fmt(incAmt);
+  $('grand').textContent = fmt(grand);
+  $('gtBase').textContent = fmt(grand * num($('rate').value));
+  $('cLines').textContent = cnt;
+  $('cQty').textContent = fmtQ(sQty);
+  $('sTotal').textContent = fmt(sTot);
+  $('sDisc').textContent = fmt(sDisc + invAmt);
+  $('sTax').textContent = fmt(sTax);
+  $('sBal').textContent = fmt(custById($('customer').value).bal);
+  return {sQty, sTot, sDisc, sTax, grand, cnt};
+}
+
+/* ---------- SO / DC import ---------- */
+function openDocs(type) {
+  const list = type === 'SO' ? SO_LIST : DC_LIST;
+  const title = type === 'SO' ? 'Pending Sale Orders' : 'Pending Delivery Challans';
+  if (!list.length) { openModal(title, '<p>No pending documents.</p>'); return; }
+  const rows = list.map((d, i) => {
+    const txt = d.items.map(p => p[0] + ' x ' + p[1]).join(', ');
+    return '<tr><td>' + d.no + '</td><td>' + d.date + '</td><td>' + esc(custById(d.cust).name) + '</td><td>' + txt +
+      '</td><td><button class="btn" data-type="' + type + '" data-i="' + i + '">Import</button></td></tr>';
+  }).join('');
+  openModal(title, '<table class="simple"><thead><tr><th>Doc No</th><th>Date</th><th>Customer</th><th>Items</th><th></th></tr></thead><tbody>' + rows + '</tbody></table>');
+}
+$('mBody').addEventListener('click', e => {
+  const b = e.target.closest('button[data-i]');
+  if (!b) return;
+  const idx = +b.dataset.i;
+  const list = b.dataset.type === 'SO' ? SO_LIST : DC_LIST;
+  const d = list[idx];
+  const c = custById(d.cust);
+  $('customer').value = c.id;
+  applyCustomer();
+  const skipped = [];
+  let added = 0;
+  d.items.forEach(p => {
+    if (lines.some(x => x.code === p[0])) { skipped.push(p[0]); return; }
+    lines.push(newLine(p[0], p[1]));
+    added++;
+  });
+  list.splice(idx, 1);
+  renderLines();
+  closeModal();
+  toast(d.no + ': ' + added + ' item(s) imported' + (skipped.length ? ' (already in grid: ' + skipped.join(', ') + ')' : ''));
+});
+
+/* ---------- Create / List ---------- */
+function resetForm() {
+  $('invNo').value = 'SI-' + pad(invSeq);
+  $('invDate').value = todayISO();
+  setDue();
+  $('project').value = '';
+  $('customer').value = 'walkin';
+  applyCustomer();
+  $('poNo').value = '';
+  $('salesPerson').value = '';
+  $('payMode').value = '';
+  $('sysDc').value = '';
+  $('ogpNo').value = '';
+  $('vehicle').value = '';
+  $('driverNo').value = '';
+  $('remarks').value = '';
+  $('invPct').value = 0;
+  $('discName').value = '';
+  $('freight').value = 0;
+  $('furPct').value = 0;
+  $('incPct').value = 0;
+  $('paid').checked = false;
+  $('warranty').checked = true;
+  lines = [];
+  for (let i = 0; i < 5; i++) lines.push(newLine());
+  renderLines();
+}
+function saveInvoice() {
+  const errs = [];
+  const cust = custById($('customer').value);
+  if (!$('salesPerson').value) errs.push('Select Sales Person');
+  if (!$('payMode').value) errs.push('Select Payment Mode');
+  if (!$('payTerm').value) errs.push('Select Payment Term');
+  if (!$('dueDate').value) errs.push('Invoice Due Date is required');
+  const active = lines.filter(l => l.code && l.qty > 0);
+  if (!active.length) errs.push('Add at least one item with Qty');
+  active.forEach(l => {
+    const it = itemMap[l.code];
+    if (l.qty > it.stock) errs.push(l.code + ': Qty ' + l.qty + ' is more than stock ' + it.stock);
+  });
+  if (errs.length) { toast(errs.join(' | '), true); return; }
+
+  const t = calc();
+  const no = 'SI-' + pad(invSeq);
+  active.forEach(l => { itemMap[l.code].stock -= l.qty; });
+  SAVED.push({no, date: $('invDate').value, customer: cust.name, lines: active.length, qty: t.sQty, grand: t.grand, paid: $('paid').checked});
+  $('bellCnt').textContent = SAVED.length;
+  invSeq++;
+  toast(no + ' saved. Grand Total: PKR ' + fmt(t.grand));
+  resetForm();
+}
+function openList() {
+  if (!SAVED.length) { openModal('Sales Invoices', '<p>No invoices saved yet. Fill the form and click Create.</p>'); return; }
+  const rows = SAVED.map(s => '<tr><td>' + s.no + '</td><td>' + s.date + '</td><td>' + esc(s.customer) + '</td><td class="r">' + s.lines +
+    '</td><td class="r">' + fmtQ(s.qty) + '</td><td class="r">' + fmt(s.grand) + '</td><td>' + (s.paid ? 'Yes' : 'No') + '</td></tr>').join('');
+  openModal('Sales Invoices (this session)', '<table class="simple"><thead><tr><th>Invoice No</th><th>Date</th><th>Customer</th><th class="r">Lines</th><th class="r">Qty</th><th class="r">Grand Total</th><th>Paid</th></tr></thead><tbody>' + rows + '</tbody></table>');
+}
+
+/* ---------- wiring ---------- */
+fill($('warehouse'), WAREHOUSES);
+fill($('costCenter'), COST_CENTERS);
+fill($('customer'), CUSTOMERS.map(c => [c.id, c.name]));
+fill($('salesPerson'), SALES_PEOPLE, '-- Select --');
+fill($('payMode'), PAY_MODES, '-- Select --');
+fill($('payTerm'), TERMS.map(t => [t[0], t[0]]));
+fill($('currency'), Object.keys(CURRENCIES));
+fill($('subcat'), SUBCATS, 'Select subcategory to add its items...');
+$('payTerm').value = '100% Adv';
+resetForm();
+
+$('customer').addEventListener('change', applyCustomer);
+$('invDate').addEventListener('change', setDue);
+$('payTerm').addEventListener('change', setDue);
+$('currency').addEventListener('change', () => {
+  $('rate').value = CURRENCIES[$('currency').value];
+  $('gtCur').textContent = $('currency').value;
+  calc();
+});
+['invPct', 'furPct', 'incPct', 'freight', 'rate'].forEach(id => $(id).addEventListener('input', calc));
+
+$('subcat').addEventListener('change', e => {
+  const s = e.target.value;
+  e.target.value = '';
+  if (!s) return;
+  let added = 0;
+  ITEMS.filter(i => i.sub === s).forEach(i => {
+    if (!lines.some(x => x.code === i.code)) { lines.push(newLine(i.code, 1)); added++; }
+  });
+  renderLines();
+  toast(added ? added + ' item(s) added from ' + s : 'All ' + s + ' items are already in the grid');
+});
+
+$('lines').addEventListener('input', e => {
+  const tr = e.target.closest('tr');
+  if (!tr) return;
+  const l = lineOf(tr);
+  if (!l) return;
+  const el = e.target;
+  if (el.classList.contains('qty')) l.qty = num(el.value);
+  else if (el.classList.contains('rate')) l.rate = num(el.value);
+  else if (el.classList.contains('disc')) l.disc = Math.min(100, num(el.value));
+  else if (el.classList.contains('rem')) l.remarks = el.value;
+  else return;
+  calc();
+});
+$('lines').addEventListener('change', e => {
+  const tr = e.target.closest('tr');
+  if (!tr) return;
+  const l = lineOf(tr);
+  if (!l) return;
+  const el = e.target;
+  if (el.classList.contains('item')) {
+    const it = itemMap[el.value];
+    if (it && lines.some(x => x !== l && x.code === it.code)) {
+      toast(it.code + ' is already in another line', true);
+      el.value = l.code;
+      return;
+    }
+    l.code = el.value;
+    if (it) { l.rate = it.rate; l.tax = it.tax; if (!l.qty) l.qty = 1; }
+    else { l.rate = 0; }
+    renderLines();
+  } else if (el.classList.contains('tax')) {
+    l.tax = num(el.value);
+    calc();
+  }
+});
+$('lines').addEventListener('click', e => {
+  const b = e.target.closest('.del');
+  if (!b) return;
+  const tr = b.closest('tr');
+  lines = lines.filter(x => String(x.uid) !== tr.dataset.uid);
+  renderLines();
+});
+
+$('btnAdd').addEventListener('click', () => addLine());
+$('btnSO').addEventListener('click', () => openDocs('SO'));
+$('btnDC').addEventListener('click', () => openDocs('DC'));
+$('btnCreate').addEventListener('click', saveInvoice);
+$('btnList').addEventListener('click', openList);
+$('btnLedger').addEventListener('click', () => {
+  const c = custById($('customer').value);
+  toast('Ledger - ' + c.name + ': balance ' + fmt(c.bal));
+});
+$('btnVideo').addEventListener('click', () => toast('Video tutorial is not available in this demo.'));
+$('mClose').addEventListener('click', closeModal);
+$('modal').addEventListener('click', e => { if (e.target.id === 'modal') closeModal(); });
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'F2') { e.preventDefault(); addLine(); }
+  else if (e.key === 'F3') { e.preventDefault(); openDocs('SO'); }
+  else if (e.key === 'F4') { e.preventDefault(); openDocs('DC'); }
+  else if (e.key === 'Escape') closeModal();
+});
+
+/* initial values */
+$('invNo').value = 'SI-' + pad(invSeq);
+$('invDate').value = todayISO();
+setDue();
+$('gtCur').textContent = 'PKR';
+</script>
+</body>
+</html>
